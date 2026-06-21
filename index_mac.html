@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enquiry — MAK Creation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap');
+
+  /* ── Tokens ── */
+  :root {
+    --ink:       #0d0d0d;
+    --ink-mid:   #2a2a2a;
+    --ink-soft:  #6b6b6b;
+    --gold:      #b8975a;
+    --gold-dim:  #8a6e3e;
+    --gold-pale: #f5eedf;
+    --surface:   #f9f7f4;
+    --white:     #ffffff;
+    --border:    #e4ddd3;
+    --shadow:    0 2px 16px rgba(13,13,13,.08);
+    --r:         4px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--ink);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .logo-wrap { display: flex; align-items: center; gap: 12px; }
+  .logo-mark {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 2px;
+    display: grid; place-items: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--gold);
+    letter-spacing: .05em;
+  }
+  .logo-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .logo-sub {
+    font-size: .62rem;
+    color: var(--gold);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    display: block;
+    margin-top: -2px;
+  }
+  .header-contact {
+    font-size: .75rem;
+    color: #888;
+    text-align: right;
+    line-height: 1.6;
+  }
+  .header-contact a { color: var(--gold); text-decoration: none; }
+
+  /* ── Hero strip ── */
+  .hero {
+    background: var(--ink-mid);
+    padding: 48px 32px 40px;
+    text-align: center;
+    border-bottom: 1px solid #333;
+  }
+  .hero-eyebrow {
+    font-size: .65rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 400;
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold); }
+  .hero p {
+    font-size: .85rem;
+    color: #999;
+    max-width: 400px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ── Layout ── */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+  }
+
+  /* ── Step progress ── */
+  .steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 36px;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding: 8px 16px;
+    border-bottom: 2px solid var(--border);
+    transition: all .2s;
+    cursor: default;
+    pointer-events: none; /* Prevents users from manually clicking ahead and bypassing field validation rules */
+  }
+  .step.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+  .step.done {
+    color: var(--ink-soft);
+    border-bottom-color: var(--ink-soft);
+  }
+  .step-num {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: grid; place-items: center;
+    font-size: .65rem;
+  }
+  .step.done .step-num::after { content: '✓'; }
+  .step.done .step-num { background: var(--ink-soft); color: #fff; border-color: var(--ink-soft); }
+
+  /* ── Cards / Panels ── */
+  .panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .panel.active { display: block; }
+  .panel-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .panel-sub {
+    font-size: .78rem;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  /* ── Service Grid ── */
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .service-card {
+    border: 1.5px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: center;
+    background: var(--surface);
+    -webkit-user-select: none; user-select: none;
+  }
+  .service-card:hover { border-color: var(--gold-dim); background: var(--gold-pale); }
+  .service-card.selected { border-color: var(--gold); background: var(--gold-pale); }
+  .service-card .s-icon { font-size: 1.5rem; margin-bottom: 6px; }
+  .service-card .s-name { font-size: .78rem; font-weight: 600; color: var(--ink); }
+  .service-card .s-desc { font-size: .68rem; color: var(--ink-soft); margin-top: 2px; }
+
+  /* ── Form Fields ── */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .form-row.single { grid-template-columns: 1fr; }
+  @media (max-width: 520px) { .form-row { grid-template-columns: 1fr; } }
+
+  .field label {
+    display: block;
+    font-size: .68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .field label .req { color: var(--gold); margin-left: 2px; }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    font-family: 'Inter', sans-serif;
+    font-size: .85rem;
+    color: var(--ink);
+    background: var(--surface);
+    transition: border-color .15s, background .15s;
+    appearance: none;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    background: var(--white);
+  }
+  .field textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+  /* Budget pills */
+  .budget-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    padding: 7px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--ink-soft);
+    transition: all .12s;
+    -webkit-user-select: none; user-select: none;
+  }
+  .pill:hover  { border-color: var(--gold-dim); color: var(--gold-dim); }
+  .pill.active { border-color: var(--gold); color: var(--gold); background: var(--gold-pale); }
+
+  /* ── Summary Card ── */
+  .summary-block {
+    background: var(--ink);
+    border-radius: var(--r);
+    padding: 20px;
+    margin-bottom: 20px;
+    color: var(--white);
+  }
+  .summary-block h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 14px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    font-size: .72rem;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 7px 0;
+    border-bottom: 1px solid #333;
+    gap: 16px;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .key { font-size: .72rem; color: #888; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+  .summary-row .val { font-size: .82rem; color: var(--white); text-align: right; }
+
+  /* Message preview */
+  .msg-preview {
+    background: #e8f5e0;
+    border-radius: 10px 10px 0 10px;
+    padding: 14px 16px;
+    font-size: .8rem;
+    line-height: 1.8;
+    color: #1a1a1a;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    border: 1px solid #c5e1a5;
+    margin-bottom: 16px;
+  }
+  .msg-label {
+    font-size: .68rem;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 600;
+  }
+
+  /* ── Buttons ── */
+  .btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+  .btn {
+    padding: 11px 24px;
+    border-radius: var(--r);
+    border: 1.5px solid var(--border);
+    font-family: 'Inter', sans-serif;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    letter-spacing: .03em;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-ghost { background: transparent; color: var(--ink-soft); }
+  .btn-ghost:hover { background: var(--surface); }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--white);
+    border-color: var(--gold);
+  }
+  .btn-primary:hover { background: var(--gold-dim); border-color: var(--gold-dim); }
+  .btn-wa {
+    background: #25D366;
+    color: #fff;
+    border-color: #25D366;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .88rem;
+    padding: 13px 28px;
+  }
+  .btn-wa:hover { background: #1ebe5c; border-color: #1ebe5c; }
+  .btn-wa svg { width: 18px; height: 18px; fill: #fff; flex-shrink: 0; }
+
+  /* ── Success ── */
+  .success-screen {
+    text-align: center;
+    padding: 40px 20px;
+    display: none;
+  }
+  .success-screen.active { display: block; }
+  .success-icon { font-size: 3.5rem; margin-bottom: 16px; }
+  .success-screen h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    margin-bottom: 8px;
+  }
+  .success-screen p { font-size: .85rem; color: var(--ink-soft); line-height: 1.7; }
+  .success-screen .restart {
+    margin-top: 24px;
+    display: inline-block;
+    font-size: .78rem;
+    color: var(--gold);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* ── Error hint ── */
+  .err { font-size: .7rem; color: #c0392b; margin-top: 4px; display: none; }
+  .field.invalid input,
+  .field.invalid select,
+  .field.invalid textarea { border-color: #c0392b; }
+  .field.invalid .err { display: block; }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--ink);
+    color: #555;
+    text-align: center;
+    padding: 20px;
+    font-size: .72rem;
+    letter-spacing: .04em;
+  }
+  footer a { color: var(--gold); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="logo-wrap">
+    <div class="logo-mark">M</div>
+    <div>
+      <span class="logo-text">MAK Creation</span>
+      <span class="logo-sub">Architectural & Interior Design</span>
+    </div>
+  </div>
+  <div class="header-contact">
+    <a href="tel:+919344689836">+91 93446 89836</a><br>
+    Erode, Tamil Nadu
+  </div>
+</header>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="hero-eyebrow">Project Enquiry</div>
+  <h1>Let's Design Your<br><em>Dream Space</em></h1>
+  <p>Tell us about your project. We'll reach out via WhatsApp within 24 hours.</p>
+</div>
+
+<!-- ── Main ── -->
+<div class="container">
+
+  <!-- Steps -->
+  <div class="steps" id="steps-bar">
+    <div class="step active" id="step-tab-1"><span class="step-num">1</span> Service</div>
+    <div class="step"        id="step-tab-2"><span class="step-num">2</span> Details</div>
+    <div class="step"        id="step-tab-3"><span class="step-num">3</span> Review</div>
+  </div>
+
+  <!-- ── STEP 1: Service Selection ── -->
+  <div class="panel active" id="panel-1">
+    <div class="panel-title">What can we design for you?</div>
+    <p class="panel-sub">Select the type of space or service you need. You can pick more than one.</p>
+
+    <div class="service-grid">
+      <div class="service-card" onclick="toggleService(this, 'Home Interior Design')">
+        <div class="s-icon">🏠</div>
+        <div class="s-name">Home Interior</div>
+        <div class="s-desc">Living, bedroom, kitchen</div>
+      </div>
+      <div class="service-card" onclick="toggleService(this, 'Commercial Interior Design')">
+        <div class="s-icon">🏢</div>
+        <div class="s-name">Commercial</div>
+        <div class="s-desc">Offices, showrooms</div>
+      </div>
+      <div class="service-card" onclick="toggleService(this, 'Industrial Interior Design')">
+        <div class="s-icon">🏭</div>
+        <div class="s-name">Industrial</div>
+        <div class="s-desc">Warehouses, factories</div>
+      </div>
+      <div class="service-card" onclick="toggleService(this, 'Hospitality Design')">
+        <div class="s-icon">🏨</div>
+        <div class="s-name">Hospitality</div>
+        <div class="s-desc">Hotels, restaurants, spas</div>
+      </div>
+      <div class="service-card" onclick="toggleService(this, 'Retail Design')">
+        <div class="s-icon">🛍️</div>
+        <div class="s-name">Retail</div>
+        <div class="s-desc">Shops, boutiques</div>
+      </div>
+      <div class="service-card" onclick="toggleService(this, 'Architectural Design')">
+        <div class="s-icon">📐</div>
+        <div class="s-name">Architecture</div>
+        <div class="s-desc">Planning, structure</div>
+      </div>
+    </div>
+
+    <div id="service-error" class="err" style="display:none;margin-bottom:12px;">Please select at least one service.</div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goStep(2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: Details ── -->
+  <div class="panel" id="panel-2">
+    <div class="panel-title">Tell us about your project</div>
+    <p class="panel-sub">All fields marked <span style="color:var(--gold)">*</span> are required.</p>
+
+    <div class="form-row">
+      <div class="field" id="f-name">
+        <label>Full Name <span class="req">*</span></label>
+        <input type="text" id="inp-name" placeholder="e.g. Arun Kumar" oninput="clearErr('f-name')">
+        <span class="err">Please enter your name.</span>
+      </div>
+      <div class="field" id="f-phone">
+        <label>WhatsApp Number <span class="req">*</span></label>
+        <input type="tel" id="inp-phone" placeholder="e.g. 9344689836" oninput="clearErr('f-phone')">
+        <span class="err">Enter a valid 10-digit number.</span>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field" id="f-city">
+        <label>City / Location <span class="req">*</span></label>
+        <input type="text" id="inp-city" placeholder="e.g. Erode, Coimbatore" oninput="clearErr('f-city')">
+        <span class="err">Please enter your city.</span>
+      </div>
+      <div class="field" id="f-area">
+        <label>Project Area (sq.ft)</label>
+        <input type="text" id="inp-area" placeholder="e.g. 1200 sq.ft">
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div class="field" id="f-timeline">
+        <label>Expected Timeline</label>
+        <select id="inp-timeline">
+          <option value="">Select timeline…</option>
+          <option>Within 1 month</option>
+          <option>1–3 months</option>
+          <option>3–6 months</option>
+          <option>6+ months</option>
+          <option>Just exploring</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row single" style="margin-bottom:8px;">
+      <div class="field">
+        <label>Approximate Budget</label>
+      </div>
+    </div>
+    <div class="budget-pills" id="budget-pills" style="margin-bottom:20px;">
+      <span class="pill" onclick="selectBudget(this, 'Under ₹5 Lakhs')">Under ₹5L</span>
+      <span class="pill" onclick="selectBudget(this, '₹5–10 Lakhs')">₹5–10L</span>
+      <span class="pill" onclick="selectBudget(this, '₹10–25 Lakhs')">₹10–25L</span>
+      <span class="pill" onclick="selectBudget(this, '₹25–50 Lakhs')">₹25–50L</span>
+      <span class="pill" onclick="selectBudget(this, 'Above ₹50 Lakhs')">Above ₹50L</span>
+      <span class="pill" onclick="selectBudget(this, 'Not decided yet')">Not decided</span>
+    </div>
+
+    <div class="form-row single">
+      <div class="field">
+        <label>Project Description / Special Requirements</label>
+        <textarea id="inp-note" placeholder="Describe your vision, style preferences, or any specific requirements…"></textarea>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(3)">Review Enquiry →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 3: Review & Send ── -->
+  <div class="panel" id="panel-3">
+    <div class="panel-title">Review your enquiry</div>
+    <p class="panel-sub">This is exactly what will be sent to MAK Creation via WhatsApp.</p>
+
+    <div class="summary-block">
+      <h3>Enquiry Summary</h3>
+      <div class="summary-row"><span class="key">Name</span>      <span class="val" id="sum-name">—</span></div>
+      <div class="summary-row"><span class="key">Phone</span>     <span class="val" id="sum-phone">—</span></div>
+      <div class="summary-row"><span class="key">Location</span>  <span class="val" id="sum-city">—</span></div>
+      <div class="summary-row"><span class="key">Services</span>  <span class="val" id="sum-services">—</span></div>
+      <div class="summary-row"><span class="key">Area</span>      <span class="val" id="sum-area">—</span></div>
+      <div class="summary-row"><span class="key">Timeline</span>  <span class="val" id="sum-timeline">—</span></div>
+      <div class="summary-row"><span class="key">Budget</span>    <span class="val" id="sum-budget">—</span></div>
+      <div class="summary-row"><span class="key">Note</span>      <span class="val" id="sum-note" style="max-width:55%;word-break:break-word;">—</span></div>
+    </div>
+
+    <div class="msg-label">WhatsApp message preview</div>
+    <div class="msg-preview" id="msg-preview"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goStep(2)">← Edit</button>
+      <button class="btn btn-wa" onclick="sendWhatsApp()">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Send via WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Success ── -->
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">✅</div>
+    <h2>Enquiry Sent!</h2>
+    <p>Your WhatsApp message has been opened.<br>
+    MAK Creation will reply within <strong>24 hours</strong>.<br><br>
+    <em style="font-family:'Cormorant Garamond',serif;font-size:1rem;">+91 93446 89836</em>
+    </p>
+    <span class="restart" onclick="restart()">Submit another enquiry</span>
+  </div>
+
+</div>
+
+<!-- ── Footer ── -->
+<footer>
+  &copy; <span id="current-year"></span> MAK Creation &nbsp;·&nbsp; Erode, Tamil Nadu &nbsp;·&nbsp;
+  <a href="https://makcreation.in">makcreation.in</a>
+</footer>
+
+<script>
+/* ─────────────────────────────
+    CONFIG — change these only
+───────────────────────────── */
+const WA_NUMBER = '919344689836'; // Standardized with country code
+const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbw_I-pa-eQP8Nlru1uBvhWMPDrCzHn5I5xSjhRg2x2cq6iKpw46qkoaXKLN0AHSu2JL/exec'; // <-- Insert your Google Apps Script Web App URL here
+
+/* ─────────────────────────────
+    STATE & DOM INIT
+───────────────────────────── */
+let selectedServices = [];
+let selectedBudget   = '';
+
+document.getElementById('current-year').textContent = new Date().getFullYear();
+
+/* ─────────────────────────────
+    SERVICE TOGGLE
+───────────────────────────── */
+function toggleService(el, name) {
+  el.classList.toggle('selected');
+  if (el.classList.contains('selected')) {
+    if (!selectedServices.includes(name)) selectedServices.push(name);
+  } else {
+    selectedServices = selectedServices.filter(s => s !== name);
+  }
+  document.getElementById('service-error').style.display = 'none';
+}
+
+/* ─────────────────────────────
+    BUDGET PILLS
+───────────────────────────── */
+function selectBudget(el, val) {
+  document.querySelectorAll('#budget-pills .pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  selectedBudget = val;
+}
+
+/* ─────────────────────────────
+    STEP NAVIGATION
+───────────────────────────── */
+function goStep(n) {
+  if (n === 2 && !validateStep1()) return;
+  if (n === 3 && !validateStep2()) return;
+
+  // Hide all panels
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`panel-${n}`).classList.add('active');
+
+  // Update step tabs
+  document.querySelectorAll('.step').forEach((s, i) => {
+    s.classList.remove('active', 'done');
+    if (i + 1 < n)  s.classList.add('done');
+    if (i + 1 === n) s.classList.add('active');
+  });
+
+  if (n === 3) buildReview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ─────────────────────────────
+    VALIDATION
+───────────────────────────── */
+function validateStep1() {
+  if (selectedServices.length === 0) {
+    document.getElementById('service-error').style.display = 'block';
+    return false;
+  }
+  return true;
+}
+
+function validateStep2() {
+  let valid = true;
+
+  const name  = document.getElementById('inp-name').value.trim();
+  const phone = document.getElementById('inp-phone').value.trim();
+  const city  = document.getElementById('inp-city').value.trim();
+
+  if (!name)  { setErr('f-name', true);  valid = false; }
+  if (!city)  { setErr('f-city', true);  valid = false; }
+  if (!/^\d{10}$/.test(phone)) { setErr('f-phone', true); valid = false; }
+
+  return valid;
+}
+
+function setErr(id, on) {
+  document.getElementById(id).classList.toggle('invalid', on);
+}
+function clearErr(id) { setErr(id, false); }
+
+/* ─────────────────────────────
+    BUILD REVIEW
+───────────────────────────── */
+function buildReview() {
+  const name     = document.getElementById('inp-name').value.trim();
+  const phone    = document.getElementById('inp-phone').value.trim();
+  const city     = document.getElementById('inp-city').value.trim();
+  const area     = document.getElementById('inp-area').value.trim()     || 'Not specified';
+  const timeline = document.getElementById('inp-timeline').value        || 'Not specified';
+  const note     = document.getElementById('inp-note').value.trim()     || 'No additional notes';
+
+  document.getElementById('sum-name').textContent     = name;
+  document.getElementById('sum-phone').textContent    = phone;
+  document.getElementById('sum-city').textContent     = city;
+  document.getElementById('sum-services').textContent = selectedServices.join(', ');
+  document.getElementById('sum-area').textContent     = area;
+  document.getElementById('sum-timeline').textContent = timeline;
+  document.getElementById('sum-budget').textContent   = selectedBudget || 'Not specified';
+  document.getElementById('sum-note').textContent     = note;
+
+  const msg = buildMessage(name, phone, city, area, timeline, note);
+  document.getElementById('msg-preview').textContent = msg;
+}
+
+function buildMessage(name, phone, city, area, timeline, note) {
+  return `🏛️ *New Enquiry — MAK Creation*
+———————————————
+👤 *Name:* ${name}
+📞 *Phone:* ${phone}
+📍 *Location:* ${city}
+———————————————
+🎨 *Services Required:*
+${selectedServices.map(s => `    • ${s}`).join('\n')}
+📐 *Project Area:* ${area}
+📅 *Timeline:* ${timeline}
+💰 *Budget:* ${selectedBudget || 'Not specified'}
+———————————————
+📝 *Notes:*
+${note}
+———————————————
+Sent via makcreation.in enquiry form`;
+}
+
+/* ─────────────────────────────
+    SEND DATA TO SHEETS & WHATSAPP
+───────────────────────────── */
+function sendWhatsApp() {
+  const name     = document.getElementById('inp-name').value.trim();
+  const phone    = document.getElementById('inp-phone').value.trim();
+  const city     = document.getElementById('inp-city').value.trim();
+  const area     = document.getElementById('inp-area').value.trim()     || 'Not specified';
+  const timeline = document.getElementById('inp-timeline').value        || 'Not specified';
+  const note     = document.getElementById('inp-note').value.trim()     || 'No additional notes';
+
+  const payload = {
+    name: name,
+    phone: phone,
+    city: city,
+    services: selectedServices.join(', '),
+    area: area,
+    timeline: timeline,
+    budget: selectedBudget || 'Not specified',
+    note: note
+  };
+
+  const waBtn = document.querySelector('.btn-wa');
+  waBtn.innerHTML = "Processing Lead...";
+  waBtn.style.opacity = "0.7";
+  waBtn.style.pointerEvents = "none";
+
+  fetch(GOOGLE_SHEET_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    cache: 'no-cache',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    executeRedirection(name, phone, city, area, timeline, note);
+  })
+  .catch((err) => {
+    console.error("Sheet Logging Error: ", err);
+    executeRedirection(name, phone, city, area, timeline, note);
+  });
+}
+
+function executeRedirection(name, phone, city, area, timeline, note) {
+  const msg = buildMessage(name, phone, city, area, timeline, note);
+  const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('steps-bar').style.display = 'none';
+  document.getElementById('success-screen').classList.add('active');
+
+  const waBtn = document.querySelector('.btn-wa');
+  waBtn.innerHTML = "Send via WhatsApp";
+  waBtn.style.opacity = "1";
+  waBtn.style.pointerEvents = "auto";
+}
+
+/* ─────────────────────────────
+    RESTART FORM
+───────────────────────────── */
+function restart() {
+  selectedServices = [];
+  selectedBudget   = '';
+  document.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  ['inp-name','inp-phone','inp-city','inp-area','inp-note'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('inp-timeline').value = '';
+  document.getElementById('success-screen').classList.remove('active');
+  document.getElementById('steps-bar').style.display = '';
+  document.getElementById('panel-1').classList.add('active');
+  document.querySelectorAll('.step').forEach((s,i) => {
+    s.classList.remove('active','done');
+    if (i===0) s.classList.add('active');
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
